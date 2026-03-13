@@ -14,7 +14,7 @@ import sys
 
 from qdbase import qdsqlite
 from qdbase import pdict
-from qdbase import simplelex
+from qdextra import simplelex
 
 
 # XDB is the database built while synthesizing a QuickDev application.

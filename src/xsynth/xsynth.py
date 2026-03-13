@@ -1,67 +1,29 @@
 #!python
 """
-XSynth is a preprocessor for that adds data modeling and
+XSynth is a preprocessor that adds data modeling and
 structured programming features without interfering with the
 fundamentals of the source language.
 
-XSynth was developed for QuickDev but has both a stand-alone and
-QuickDev mode. In stand-alone mode it has minimal QuickDev dependencies,
-it just processes the files in a directory. This means that almost all
-QuickDev modules but XSynth can use XSynth features.
-
+XSynth has both a stand-alone and QuickDev mode. In stand-alone mode
+it has minimal dependencies and just processes the files in a directory.
 """
 
 import os
 import sys
 
-# Navigate from qdutils/src/qdutils/xsynth.py to quickdev root
-THIS_MODULE_PATH = os.path.abspath(__file__)
-QDUTILS_PKG_PATH = os.path.dirname(THIS_MODULE_PATH)  # qdutils/src/qdutils
-QDUTILS_SRC_PATH = os.path.dirname(QDUTILS_PKG_PATH)  # qdutils/src
-QDUTILS_PATH = os.path.dirname(QDUTILS_SRC_PATH)       # qdutils
-QDDEV_PATH = os.path.dirname(QDUTILS_PATH)             # quickdev root
-# src/ layout paths for bootstrapping imports
-QDBASE_SRC_PATH = os.path.join(QDDEV_PATH, "qdbase", "src")
-QDCORE_SRC_PATH = os.path.join(QDDEV_PATH, "qdcore", "src")
-
-try:
-    from qdbase import qdsqlite
-except ModuleNotFoundError:
-    # Bootstrap mode: packages use src/ layout
-    sys.path.insert(0, QDBASE_SRC_PATH)
-    sys.path.insert(0, QDCORE_SRC_PATH)
-    from qdbase import qdsqlite
-
+from qdbase import qdsqlite
 from qdbase import cliargs
 from qdbase import exenv
-from qdbase import xsource
+from xsynth import xsource
 
-# QdSite is now in exenv. BOOTSTRAP_MODE is determined by whether
-# the site configuration is valid.
+# BOOTSTRAP_MODE is determined by whether the site configuration is valid.
 BOOTSTRAP_MODE = not exenv.execution_env.execution_site or \
                  not exenv.execution_env.execution_site.qdsite_valid
 
-# These paths and the qdcore import exception logic below are
-# required for when xpython is run before qdstart has
-# has configured the python virtual environment.
-
-THIS_MODULE_PATH = os.path.abspath(__file__)
-XSYNTH_DIR = os.path.dirname(THIS_MODULE_PATH)
 IGNORE_FILE_NAMES = [".DS_Store"]
 IGNORE_FILE_EXTENSIONS = ["pyc"]
 IGNORE_DIRECTORY_NAMES = [".git", ".pytest_cache", "__pycache__"]
 IGNORE_DIRECTORY_EXTENSIONS = ["venv"]
-
-"""
-The first import from qdcore has exception processing in
-case qdcore is not yet in the python package search path.
-This is a bootstrap issue initializing an QuickDev application
-before the virtual environment has been fully configured.
-
-The first few imports are for required capabilities but
-they may have reduced capabiities due to the system not
-being fully configured.
-"""
 
 
 #
@@ -104,8 +66,6 @@ class XSynth:  # pylint: disable=too-many-instance-attributes
         verbose=False,
         debug=0,
     ):  # pylint: disable=too-many-arguments, too-many-branches, too-many-statements
-        # When I get a chance, break this into pieces to make pylint happy.
-        # I'm note sure it will actually simplify things, but it can't hurt.
         self.debug = debug
         self.verbose = verbose
         if self.debug > 0:

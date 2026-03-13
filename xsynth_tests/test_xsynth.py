@@ -7,8 +7,8 @@ import stat
 import sys
 
 from qdbase import qdsqlite
-from qdbase import xsource
-from qdutils import xsynth
+from xsynth import xsource
+from xsynth.xsynth import XSynth
 
 test_xpy = []
 test_xpy.append("class thing:")
@@ -54,7 +54,7 @@ def test_xsynth(tmpdir):
     f2p.write("\n".join(test_py))
     set_file_time(f2p, f2x)  # should be synthesized
 
-    x = xsynth.XSynth(sources=[xlib], no_site=True, debug=1)
+    x = XSynth(sources=[xlib], no_site=True, debug=1)
     print_db_table(x.db, xsource.XDB_MODULES)
     print_db_table(x.db, xsource.XDB_FILES)
     print("Directory:", os.listdir(tmpdir))
@@ -74,14 +74,11 @@ def test_xsynth(tmpdir):
 
 def test_main():
     """This makes sure XSynth() initializes, which was failing."""
-    # Test that XSynth can be instantiated in stand-alone mode
-    # This bypasses CLI argument parsing to avoid pytest interference
-    xsynth_instance = xsynth.XSynth(
+    xsynth_instance = XSynth(
         site=None,
         sources=[],
         no_site=True,
         quiet=False,
         debug=1
     )
-    # If we get here without exceptions, the test passes
     assert xsynth_instance is not None

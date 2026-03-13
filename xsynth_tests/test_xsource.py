@@ -3,7 +3,7 @@ test xsource.py
 """
 
 from qdbase import qdsqlite
-from qdbase import xsource
+from xsynth import xsource
 
 ex1_src = []
 ex1_src.append("#$ dict sample")
@@ -32,21 +32,6 @@ def test_dict(tmpdir):
     """
     Test dictionary and for loop capability to produce flask database
     statements.
-
-    These are python sample statements to insert records using
-    flaskext.mysql:
-
-        sql_stmt = 'insert into crud (fld1, fld2) values (%s, %s);'
-        sql_parm = (int(args['fld1']), args['fld2'])
-
-    These are jinja2 statements in a template. The fields would
-    have to correspond to the database logic in the python code.
-
-        <form method="POST" action="/inv_submit">
-            {{ form.csrf_token }}
-            {{ form.name.label }} {{ form.name(size=20) }}
-            <input type="submit" value="Go">
-        </form>
     """
     run_and_test(tmpdir, ex1_src, ex1_out)
 
@@ -78,5 +63,4 @@ def run_and_test(tmpdir, test_src, expected_out):
             expected_line = expected_out[ix]
         print(f"** {this_line} ** {expected_line} **")
         assert this_line == expected_line
-    # Test length after comparison so we show comparison print() for debugging
     assert len(expected_out) == len(out_lines)
